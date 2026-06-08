@@ -1,0 +1,528 @@
+<!-- NightShift — Copyright (c) 2026 Indraneel Mandal. All Rights Reserved. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0A0C17" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F3F4F9" media="(prefers-color-scheme: light)" />
+
+  <title>NightShift — Private Sleep & Circadian Insights</title>
+  <meta name="description" content="NightShift is a private, offline sleep tracker. Log your nights and lifestyle factors, then explore sleep debt, consistency, circadian drift, and gentle insights. For personal insight only — not medical advice." />
+  <meta name="author" content="Indraneel Mandal" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NightShift — Private Sleep & Circadian Insights" />
+  <meta property="og:description" content="A private, offline sleep tracker for sleep debt, consistency, and circadian patterns. Your data never leaves your browser." />
+  <meta property="og:site_name" content="NightShift" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NightShift — Private Sleep & Circadian Insights" />
+  <meta name="twitter:description" content="A private, offline sleep tracker for sleep debt, consistency, and circadian patterns. Your data never leaves your browser." />
+
+  <!-- Inline SVG favicon (crescent moon + dawn stars), data URI only -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%237C7BF6'/%3E%3Cstop%20offset='1'%20stop-color='%235B57F2'/%3E%3C/linearGradient%3E%3Cmask%20id='m'%3E%3Crect%20width='100'%20height='100'%20fill='%23fff'/%3E%3Ccircle%20cx='66'%20cy='40'%20r='37'%20fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Ccircle%20cx='50'%20cy='52'%20r='42'%20fill='url(%23g)'%20mask='url(%23m)'/%3E%3Ccircle%20cx='74'%20cy='30'%20r='4.5'%20fill='%23F3A765'/%3E%3Ccircle%20cx='84'%20cy='46'%20r='2.4'%20fill='%23F3A765'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Fraunces (editorial serif numerals/display), Hanken Grotesk (UI), JetBrains Mono (data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Atmospheric background layers (decorative) -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg__aurora bg__aurora--1"></div>
+    <div class="bg__aurora bg__aurora--2"></div>
+    <div class="bg__aurora bg__aurora--3"></div>
+    <div class="bg__grain"></div>
+  </div>
+
+  <!-- ===================== APP BAR ===================== -->
+  <header class="appbar" role="banner">
+    <div class="appbar__inner">
+      <a class="brand" href="#" aria-label="NightShift home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="28" height="28">
+            <defs>
+              <linearGradient id="brandg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" class="brand-g0"/>
+                <stop offset="1" class="brand-g1"/>
+              </linearGradient>
+              <mask id="brandm">
+                <rect width="100" height="100" fill="#fff"/>
+                <circle cx="66" cy="40" r="37" fill="#000"/>
+              </mask>
+            </defs>
+            <circle cx="50" cy="52" r="42" fill="url(#brandg)" mask="url(#brandm)"/>
+            <circle cx="74" cy="30" r="4.5" class="brand-star"/>
+            <circle cx="84" cy="46" r="2.4" class="brand-star"/>
+          </svg>
+        </span>
+        <span class="brand__text">Night<span class="brand__text-accent">Shift</span></span>
+      </a>
+
+      <div class="appbar__actions">
+        <button class="btn btn--ghost btn--icon" id="themeToggle" type="button" aria-label="Toggle light or dark theme" data-tooltip="Toggle theme">
+          <svg class="icon icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="5.1" y1="5.1" x2="6.9" y2="6.9"/><line x1="17.1" y1="17.1" x2="18.9" y2="18.9"/><line x1="5.1" y1="18.9" x2="6.9" y2="17.1"/><line x1="17.1" y1="6.9" x2="18.9" y2="5.1"/></g></svg>
+          <svg class="icon icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.001 8.001 0 1 0 20 14.5Z"/></svg>
+        </button>
+
+        <button class="btn btn--primary" id="addSleepBtn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/></svg>
+          <span>Log sleep</span>
+        </button>
+
+        <div class="menu">
+          <button class="btn btn--ghost btn--icon" id="menuBtn" type="button" aria-label="More options" aria-haspopup="true" aria-expanded="false" data-tooltip="More">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+          </button>
+          <div class="menu__panel" id="menuPanel" role="menu" hidden>
+            <button class="menu__item" role="menuitem" type="button" data-action="export">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" stroke-linecap="round"/><path d="m8 11 4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/></svg>
+              Export data (JSON)
+            </button>
+            <button class="menu__item" role="menuitem" type="button" data-action="import">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" stroke-linecap="round"/><path d="m8 7 4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/></svg>
+              Import data (JSON)
+            </button>
+            <div class="menu__sep" role="separator"></div>
+            <button class="menu__item menu__item--danger" role="menuitem" type="button" data-action="reset">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke-linecap="round"/><path d="M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Reset to sample data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <nav class="tabs" aria-label="Primary">
+      <div class="tabs__inner" role="tablist" aria-label="Sections">
+        <button class="tab is-active" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" type="button">Overview</button>
+        <button class="tab" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" tabindex="-1" type="button">Log</button>
+        <button class="tab" role="tab" id="tab-insights" aria-controls="panel-insights" aria-selected="false" tabindex="-1" type="button">Insights</button>
+        <button class="tab" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" type="button">Settings</button>
+        <span class="tabs__ink" aria-hidden="true"></span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main" id="main">
+
+    <!-- ---------- OVERVIEW ---------- -->
+    <section class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+
+      <!-- Skeleton (shown briefly on first paint) -->
+      <div class="skeleton" id="overviewSkeleton" aria-hidden="true">
+        <div class="sk sk--row">
+          <div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div>
+          <div class="sk-card"></div><div class="sk-card"></div>
+        </div>
+        <div class="sk sk--charts">
+          <div class="sk-chart"></div><div class="sk-chart"></div>
+          <div class="sk-chart"></div><div class="sk-chart"></div>
+        </div>
+      </div>
+
+      <div class="overview" id="overviewContent" hidden>
+        <div class="section-head reveal">
+          <div>
+            <h1 class="section-head__title">Your sleep at a glance</h1>
+            <p class="section-head__sub" id="overviewSubtitle">A quiet read on how you've been resting.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Time window">
+            <button class="seg__btn" type="button" data-window="7">7d</button>
+            <button class="seg__btn is-active" type="button" data-window="14" aria-pressed="true">14d</button>
+            <button class="seg__btn" type="button" data-window="30">30d</button>
+            <button class="seg__btn" type="button" data-window="0">All</button>
+          </div>
+        </div>
+
+        <!-- Metric cards -->
+        <div class="metrics" id="metricsGrid"><!-- injected --></div>
+
+        <!-- Charts -->
+        <div class="charts">
+          <article class="card chart-card reveal">
+            <header class="card__head">
+              <div>
+                <h2 class="card__title">Sleep timeline</h2>
+                <p class="card__sub">When you were asleep, night by night</p>
+              </div>
+              <button class="info" type="button" aria-label="About this chart" data-tooltip="Each bar spans your bedtime to wake time on a 6pm→6pm axis. Hue shifts from night indigo to dawn amber.">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5" stroke-linecap="round"/><circle cx="12" cy="7.7" r="0.6" fill="currentColor" stroke="none"/></svg>
+              </button>
+            </header>
+            <div class="chart-host" id="chartTimeline"></div>
+          </article>
+
+          <article class="card chart-card reveal">
+            <header class="card__head">
+              <div>
+                <h2 class="card__title">Weekly pattern</h2>
+                <p class="card__sub">Average sleep by day of week</p>
+              </div>
+              <button class="info" type="button" aria-label="About this chart" data-tooltip="Average sleep duration for each weekday in the selected window. The dashed line marks your target.">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5" stroke-linecap="round"/><circle cx="12" cy="7.7" r="0.6" fill="currentColor" stroke="none"/></svg>
+              </button>
+            </header>
+            <div class="chart-host" id="chartWeekly"></div>
+          </article>
+
+          <article class="card chart-card reveal">
+            <header class="card__head">
+              <div>
+                <h2 class="card__title">Circadian drift</h2>
+                <p class="card__sub">Your sleep midpoint over time</p>
+              </div>
+              <button class="info" type="button" aria-label="About this chart" data-tooltip="The midpoint of each night's sleep. Tighter clustering means a more stable body clock. Weekends are marked in amber.">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5" stroke-linecap="round"/><circle cx="12" cy="7.7" r="0.6" fill="currentColor" stroke="none"/></svg>
+              </button>
+            </header>
+            <div class="chart-host" id="chartDrift"></div>
+          </article>
+
+          <article class="card chart-card reveal">
+            <header class="card__head">
+              <div>
+                <h2 class="card__title">Sleep debt</h2>
+                <p class="card__sub">Running shortfall vs your target</p>
+              </div>
+              <button class="info" type="button" aria-label="About this chart" data-tooltip="Cumulative hours below target. Each short night adds debt; longer nights pay it back. Floored at zero.">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5" stroke-linecap="round"/><circle cx="12" cy="7.7" r="0.6" fill="currentColor" stroke="none"/></svg>
+              </button>
+            </header>
+            <div class="chart-host" id="chartDebt"></div>
+          </article>
+        </div>
+
+        <p class="disclaimer reveal">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5" stroke-linecap="round"/><circle cx="12" cy="7.7" r="0.6" fill="currentColor" stroke="none"/></svg>
+          NightShift is for personal insight and reflection only. It is <strong>not a medical device</strong> and does not diagnose, treat, or give medical advice. For sleep concerns, please consult a qualified clinician.
+        </p>
+      </div>
+    </section>
+
+    <!-- ---------- LOG ---------- -->
+    <section class="panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log" tabindex="0" hidden>
+      <div class="section-head">
+        <div>
+          <h1 class="section-head__title">Sleep log</h1>
+          <p class="section-head__sub" id="logCount">Every night you've recorded.</p>
+        </div>
+        <button class="btn btn--secondary" id="addSleepBtn2" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/></svg>
+          <span>Add a night</span>
+        </button>
+      </div>
+
+      <div class="log-list" id="logList"><!-- injected --></div>
+
+      <!-- Empty state -->
+      <div class="empty" id="logEmpty" hidden>
+        <div class="empty__art" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="96" height="96"><circle cx="60" cy="62" r="40" fill="none" stroke="currentColor" stroke-width="2" opacity="0.25"/><path d="M74 46a26 26 0 1 0 8 22 20 20 0 0 1-8-22Z" fill="currentColor" opacity="0.35"/><circle cx="86" cy="34" r="3" fill="currentColor"/><circle cx="96" cy="46" r="1.8" fill="currentColor"/></svg>
+        </div>
+        <h2 class="empty__title">No nights logged yet</h2>
+        <p class="empty__text">Add your first night to start seeing patterns. It takes about ten seconds.</p>
+        <button class="btn btn--primary" id="emptyAddBtn" type="button">Log your first night</button>
+      </div>
+    </section>
+
+    <!-- ---------- INSIGHTS ---------- -->
+    <section class="panel" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabindex="0" hidden>
+      <div class="section-head">
+        <div>
+          <h1 class="section-head__title">Insights &amp; routines</h1>
+          <p class="section-head__sub">Patterns from your own data, plus tools to wind down.</p>
+        </div>
+      </div>
+
+      <div class="insights-grid">
+        <!-- Correlations -->
+        <article class="card span-2">
+          <header class="card__head">
+            <div>
+              <h2 class="card__title">What moves your sleep</h2>
+              <p class="card__sub">How each factor lines up with quality &amp; duration</p>
+            </div>
+          </header>
+          <div class="correlations" id="correlationsList"><!-- injected --></div>
+          <p class="card__foot">These are simple correlations in your own log, not proof of cause. A factor may travel with other habits.</p>
+        </article>
+
+        <!-- Chronotype -->
+        <article class="card">
+          <header class="card__head">
+            <div>
+              <h2 class="card__title">Chronotype</h2>
+              <p class="card__sub">A quick sense of your body clock</p>
+            </div>
+          </header>
+          <div id="chronotypeResult"><!-- injected --></div>
+          <button class="btn btn--secondary btn--block" id="openChronotype" type="button">Take the 5-question check</button>
+        </article>
+
+        <!-- Wind-down routine builder -->
+        <article class="card">
+          <header class="card__head">
+            <div>
+              <h2 class="card__title">Wind-down routine</h2>
+              <p class="card__sub">Build a calm pre-sleep sequence</p>
+            </div>
+            <span class="pill" id="windDownTotal">0 min</span>
+          </header>
+          <ul class="routine" id="routineList"><!-- injected --></ul>
+          <form class="routine__add" id="routineForm" novalidate>
+            <div class="field field--grow">
+              <label class="field__label" for="routineText">New step</label>
+              <input class="input" id="routineText" type="text" placeholder="e.g. Dim the lights, read a chapter" maxlength="60" autocomplete="off" />
+            </div>
+            <div class="field field--mins">
+              <label class="field__label" for="routineMins">Min</label>
+              <input class="input" id="routineMins" type="number" min="1" max="120" step="1" value="10" inputmode="numeric" />
+            </div>
+            <button class="btn btn--secondary" type="submit" aria-label="Add step">Add</button>
+          </form>
+        </article>
+
+        <!-- Bedtime reminder note -->
+        <article class="card span-2">
+          <header class="card__head">
+            <div>
+              <h2 class="card__title">Bedtime reminder</h2>
+              <p class="card__sub">An optional nudge &amp; a note to yourself</p>
+            </div>
+            <label class="switch" data-tooltip="Show a reminder banner on the Overview tab">
+              <input type="checkbox" id="reminderEnabled" />
+              <span class="switch__track"><span class="switch__thumb"></span></span>
+              <span class="switch__label">On</span>
+            </label>
+          </header>
+          <div class="reminder-grid">
+            <div class="field">
+              <label class="field__label" for="reminderTime">Target bedtime</label>
+              <input class="input" id="reminderTime" type="time" value="23:00" />
+            </div>
+            <div class="field field--grow">
+              <label class="field__label" for="reminderNote">Note to future you</label>
+              <input class="input" id="reminderNote" type="text" maxlength="120" placeholder="Phone on the charger across the room." autocomplete="off" />
+            </div>
+          </div>
+          <p class="card__foot">NightShift can't send system notifications offline — this is a gentle on-screen reminder while the app is open.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- SETTINGS ---------- -->
+    <section class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" hidden>
+      <div class="section-head">
+        <div>
+          <h1 class="section-head__title">Settings</h1>
+          <p class="section-head__sub">Tune your targets, theme, and data.</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <article class="card">
+          <header class="card__head"><div><h2 class="card__title">Sleep target</h2><p class="card__sub">Hours you're aiming for each night</p></div></header>
+          <div class="stepper" role="group" aria-label="Sleep target in hours">
+            <button class="stepper__btn" id="targetDown" type="button" aria-label="Decrease target">−</button>
+            <div class="stepper__value"><span id="targetValue">8.0</span><small>hours</small></div>
+            <button class="stepper__btn" id="targetUp" type="button" aria-label="Increase target">+</button>
+          </div>
+          <input class="range" id="targetRange" type="range" min="5" max="10" step="0.25" value="8" aria-label="Sleep target slider" />
+        </article>
+
+        <article class="card">
+          <header class="card__head"><div><h2 class="card__title">Appearance</h2><p class="card__sub">Theme preference</p></div></header>
+          <div class="seg seg--full" role="group" aria-label="Theme">
+            <button class="seg__btn" type="button" data-theme-choice="system">System</button>
+            <button class="seg__btn" type="button" data-theme-choice="light">Light</button>
+            <button class="seg__btn is-active" type="button" data-theme-choice="dark" aria-pressed="true">Dark</button>
+          </div>
+          <p class="card__foot">“System” follows your device’s light/dark setting. Motion respects your reduced-motion preference automatically.</p>
+        </article>
+
+        <article class="card span-2">
+          <header class="card__head"><div><h2 class="card__title">Your data</h2><p class="card__sub">Everything lives in this browser — nothing is uploaded</p></div></header>
+          <div class="data-row">
+            <div class="data-stat"><span class="data-stat__num" id="statNights">0</span><span class="data-stat__lbl">nights logged</span></div>
+            <div class="data-stat"><span class="data-stat__num" id="statSpan">0</span><span class="data-stat__lbl">days of history</span></div>
+            <div class="data-stat"><span class="data-stat__num" id="statSize">0 KB</span><span class="data-stat__lbl">stored locally</span></div>
+          </div>
+          <div class="data-actions">
+            <button class="btn btn--secondary" data-action="export" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" stroke-linecap="round"/><path d="m8 11 4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/></svg>
+              Export JSON
+            </button>
+            <button class="btn btn--secondary" data-action="import" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" stroke-linecap="round"/><path d="m8 7 4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/></svg>
+              Import JSON
+            </button>
+            <button class="btn btn--ghost btn--danger" data-action="reset" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke-linecap="round"/><path d="M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Reset to sample data
+            </button>
+          </div>
+        </article>
+
+        <article class="card span-2 about">
+          <header class="card__head"><div><h2 class="card__title">About NightShift</h2><p class="card__sub">Private by design</p></div></header>
+          <p>NightShift runs entirely in your browser. There is no account, no server, and no tracking — your sleep log is stored only in this device's local storage. Use Export regularly if you'd like a backup.</p>
+          <p class="about__legal">© 2026 Indraneel Mandal. All Rights Reserved. NightShift is provided for personal, non-clinical use and is not a substitute for professional medical advice, diagnosis, or treatment.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== ADD / EDIT DRAWER ===================== -->
+  <div class="scrim" id="scrim" hidden></div>
+
+  <aside class="drawer" id="entryDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <header class="drawer__head">
+      <h2 class="drawer__title" id="drawerTitle">Log a night</h2>
+      <button class="btn btn--ghost btn--icon" id="drawerClose" type="button" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <form class="drawer__body" id="entryForm" novalidate>
+      <input type="hidden" id="entryId" />
+
+      <div class="field">
+        <label class="field__label" for="fDate">Date <span class="field__hint">(morning you woke)</span></label>
+        <input class="input" id="fDate" type="date" required />
+        <p class="field__error" id="errDate" role="alert"></p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field__label" for="fBed">Bedtime</label>
+          <input class="input" id="fBed" type="time" required value="23:00" />
+          <p class="field__error" id="errBed" role="alert"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="fWake">Wake time</label>
+          <input class="input" id="fWake" type="time" required value="07:00" />
+          <p class="field__error" id="errWake" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="duration-readout" id="durationReadout" aria-live="polite">
+        <span class="duration-readout__num">8h 00m</span>
+        <span class="duration-readout__lbl">time in bed</span>
+      </div>
+
+      <div class="field">
+        <span class="field__label">Sleep quality</span>
+        <div class="rating" id="qualityRating" role="radiogroup" aria-label="Sleep quality from 1 to 5">
+          <button type="button" class="rating__star" role="radio" aria-checked="false" data-val="1" aria-label="1 — poor"></button>
+          <button type="button" class="rating__star" role="radio" aria-checked="false" data-val="2" aria-label="2 — fair"></button>
+          <button type="button" class="rating__star" role="radio" aria-checked="false" data-val="3" aria-label="3 — okay"></button>
+          <button type="button" class="rating__star" role="radio" aria-checked="false" data-val="4" aria-label="4 — good"></button>
+          <button type="button" class="rating__star" role="radio" aria-checked="false" data-val="5" aria-label="5 — excellent"></button>
+          <span class="rating__label" id="qualityLabel">Tap to rate</span>
+        </div>
+        <p class="field__error" id="errQuality" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <span class="field__label">Factors <span class="field__hint">(tap any that applied)</span></span>
+        <div class="chips" id="factorChips">
+          <button type="button" class="chip" data-factor="caffeine" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2.2a2.3 2.3 0 0 1 0 4.6H17" stroke-linecap="round"/><path d="M8 3.5c-.6 1 .6 1.6 0 2.6M12 3.5c-.6 1 .6 1.6 0 2.6" stroke-linecap="round"/></svg>
+            Late caffeine
+          </button>
+          <button type="button" class="chip" data-factor="screens" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.6"/><line x1="9" y1="20" x2="15" y2="20" stroke-linecap="round"/><line x1="12" y1="16.5" x2="12" y2="20"/></svg>
+            Pre-bed screens
+          </button>
+          <button type="button" class="chip" data-factor="exercise" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11" stroke-linecap="round"/><rect x="2.5" y="8" width="4" height="8" rx="1" transform="rotate(-45 4.5 12)"/><rect x="17.5" y="8" width="4" height="8" rx="1" transform="rotate(-45 19.5 12)"/></svg>
+            Exercise
+          </button>
+          <button type="button" class="chip" data-factor="nap" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18" stroke-linecap="round"/><path d="M3 18v-3a3 3 0 0 1 3-3h7a4 4 0 0 1 4 4v2" /><path d="M7 12V9a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 12 9v3"/></svg>
+            Daytime nap
+          </button>
+          <button type="button" class="chip" data-factor="alcohol" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-5 8v7" stroke-linecap="round" stroke-linejoin="round"/><line x1="9" y1="21" x2="15" y2="21" stroke-linecap="round"/></svg>
+            Alcohol
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="fNote">Note <span class="field__hint">(optional)</span></label>
+        <input class="input" id="fNote" type="text" maxlength="140" placeholder="Woke once around 3am, fell back quickly." autocomplete="off" />
+      </div>
+    </form>
+
+    <footer class="drawer__foot">
+      <button class="btn btn--ghost" id="deleteEntryBtn" type="button" hidden>Delete</button>
+      <div class="drawer__foot-right">
+        <button class="btn btn--secondary" id="cancelEntryBtn" type="button">Cancel</button>
+        <button class="btn btn--primary" id="saveEntryBtn" type="submit" form="entryForm">Save night</button>
+      </div>
+    </footer>
+  </aside>
+
+  <!-- ===================== CHRONOTYPE MODAL ===================== -->
+  <div class="modal-scrim" id="chronoScrim" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="chronoTitle" id="chronoModal">
+      <header class="modal__head">
+        <h2 class="modal__title" id="chronoTitle">Chronotype check</h2>
+        <button class="btn btn--ghost btn--icon" id="chronoClose" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="modal__body" id="chronoBody"><!-- injected --></div>
+      <footer class="modal__foot">
+        <div class="modal__progress"><span id="chronoStep">1</span> / 5</div>
+        <div class="modal__foot-right">
+          <button class="btn btn--secondary" id="chronoBack" type="button" disabled>Back</button>
+          <button class="btn btn--primary" id="chronoNext" type="button" disabled>Next</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================== RESET CONFIRM MODAL ===================== -->
+  <div class="modal-scrim" id="confirmScrim" hidden>
+    <div class="modal modal--sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText" id="confirmModal">
+      <header class="modal__head">
+        <h2 class="modal__title" id="confirmTitle">Reset to sample data?</h2>
+      </header>
+      <div class="modal__body">
+        <p id="confirmText">This replaces your current log with NightShift's demo nights. Your existing entries in this browser will be permanently removed. Consider exporting a backup first.</p>
+      </div>
+      <footer class="modal__foot modal__foot--end">
+        <button class="btn btn--secondary" id="confirmCancel" type="button">Keep my data</button>
+        <button class="btn btn--danger" id="confirmOk" type="button">Reset everything</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Hidden file input for import -->
+  <input type="file" id="importInput" accept="application/json,.json" hidden />
+
+  <!-- Toast region -->
+  <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Shared tooltip element -->
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
